@@ -55,19 +55,14 @@
             position: absolute;
             z-index: 10;
         }
-        #rocket-static { top: -40px; left: -40px; transform: rotate(135deg); }
-        #earth { bottom: -40px; right: -40px; }
-
-        /* Animated Rocket */
-        #rocket-anim {
-            position: absolute;
-            font-size: 2rem;
-            z-index: 100;
-            display: none;
+        #rocket-unit { 
+            top: -40px; 
+            left: -40px; 
+            transform: rotate(135deg); 
             transition: all 0.3s linear;
-            filter: drop-shadow(0 0 10px var(--neon-yellow));
-            pointer-events: none;
+            z-index: 100;
         }
+        #earth { bottom: -40px; right: -40px; }
 
         #game-container {
             width: 90vw;
@@ -216,7 +211,7 @@
             h1 { font-size: 1.5rem; }
             #game-container { width: 85vw; }
             .terminal { font-size: 2rem; }
-            #rocket-static { top: -30px; left: -30px; }
+            #rocket-unit { top: -30px; left: -30px; }
             #earth { bottom: -30px; right: -30px; }
         }
     </style>
@@ -229,9 +224,8 @@
     </header>
 
     <div id="game-layout">
-        <div id="rocket-static" class="terminal">🚀</div>
+        <div id="rocket-unit" class="terminal">🚀</div>
         <div id="game-container"></div>
-        <div id="rocket-anim">🚀</div>
         <div id="earth" class="terminal">🌍</div>
     </div>
 
@@ -245,7 +239,7 @@
         const container = document.getElementById('game-container');
         const overlay = document.getElementById('overlay');
         const stageText = document.getElementById('stage-count');
-        const rocketAnim = document.getElementById('rocket-anim');
+        const rocketUnit = document.getElementById('rocket-unit');
         
         let board = [];
         let stageNum = 1;
@@ -338,11 +332,22 @@
             return {path, directions};
         }
 
+        function resetRocketPosition() {
+            rocketUnit.style.transition = 'none';
+            rocketUnit.style.transform = 'rotate(135deg)';
+            rocketUnit.style.top = '';
+            rocketUnit.style.left = '';
+            rocketUnit.style.filter = 'drop-shadow(0 0 10px white)';
+            // Trigger reflow
+            rocketUnit.offsetHeight;
+            rocketUnit.style.transition = 'all 0.3s linear';
+        }
+
         function initBoard() {
             container.innerHTML = '';
             board = Array.from({length: GRID_SIZE}, () => Array(GRID_SIZE).fill(null));
             isAnimating = false;
-            rocketAnim.style.display = 'none';
+            resetRocketPosition();
 
             const {path, directions} = generateGuaranteedPath();
             for (let r = 0; r < GRID_SIZE; r++) {
@@ -381,7 +386,6 @@
             const parent = {};
             start.isActive = true;
             let reachedEnd = false;
-            let endPathDir = -1;
 
             while (queue.length > 0) {
                 const [r, c] = queue.shift();
@@ -402,14 +406,13 @@
                         const nKey = `${n.r},${n.c}`;
                         if (!visited.has(nKey) && nPanel.getConnections().includes(n.opp)) {
                             visited.add(nKey);
-                            parent[nKey] = {r, c, dir: d};
+                            parent[nKey] = {r, c};
                             nPanel.isActive = true;
                             queue.push([n.r, n.c]);
                         }
                     }
                     if (r === GRID_SIZE-1 && c === GRID_SIZE-1 && d === 2) {
                         reachedEnd = true;
-                        endPathDir = 2;
                     }
                 }
             }
@@ -430,41 +433,44 @@
 
         async function startRocketAnimation(pathCoords) {
             isAnimating = true;
-            rocketAnim.style.display = 'block';
+            rocketUnit.style.filter = 'drop-shadow(0 0 15px var(--neon-yellow))';
             
-            // Get screen positions
             const containerRect = container.getBoundingClientRect();
             
             for (let i = 0; i < pathCoords.length; i++) {
                 const [r, c] = pathCoords[i].split(',').map(Number);
                 const panelRect = board[r][c].el.getBoundingClientRect();
                 
-                // Calculate position relative to game-layout
                 const x = panelRect.left - containerRect.left + panelRect.width / 2;
                 const y = panelRect.top - containerRect.top + panelRect.height / 2;
 
-                // Rotation calculation
-                let angle = 0;
+                let angle = 180; // Default down
                 if (i > 0) {
                     const [pr, pc] = pathCoords[i-1].split(',').map(Number);
-                    if (r > pr) angle = 180; // Down
-                    else if (r < pr) angle = 0; // Up
-                    else if (c > pc) angle = 90; // Right
-                    else if (c < pc) angle = 270; // Left
-                } else {
-                    angle = 180; // Initial entrance
+                    if (r > pr) angle = 180;
+                    else if (r < pr) angle = 0;
+                    else if (c > pc) angle = 90;
+                    else if (c < pc) angle = 270;
                 }
 
-                rocketAnim.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) translate(-50%, -50%)`;
+                // Centering the rocket emoji (which is usually centered in its box)
+                // Since it's absolutely positioned, we set top/left to the calculated center
+                rocketUnit.style.top = `${y}px`;
+                rocketUnit.style.left = `${x}px`;
+                rocketUnit.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
                 
                 await new Promise(res => setTimeout(res, 300));
             }
 
-            // Final move to Earth
-            const earthRect = document.getElementById('earth').getBoundingClientRect();
+            // Final move to Earth terminal
+            const earthEl = document.getElementById('earth');
+            const earthRect = earthEl.getBoundingClientRect();
             const ex = earthRect.left - containerRect.left + earthRect.width / 2;
             const ey = earthRect.top - containerRect.top + earthRect.height / 2;
-            rocketAnim.style.transform = `translate(${ex}px, ${ey}px) rotate(180deg) translate(-50%, -50%)`;
+            
+            rocketUnit.style.top = `${ey}px`;
+            rocketUnit.style.left = `${ex}px`;
+            rocketUnit.style.transform = `translate(-50%, -50%) rotate(180deg)`;
             
             await new Promise(res => setTimeout(res, 400));
             overlay.style.display = 'flex';
