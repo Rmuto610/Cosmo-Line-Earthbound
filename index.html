@@ -100,12 +100,12 @@
             box-shadow: 0 0 10px var(--neon-pink), inset 0 0 5px var(--neon-pink);
         }
 
-        /* MASSIVE Station Visibility */
+        /* 4-WAY Space Station Visibility */
         .panel.station::before {
             content: '🛰️';
-            font-size: 2.8rem; /* Even larger */
+            font-size: 2.8rem;
             position: absolute;
-            z-index: 5;
+            z-index: 10;
             filter: drop-shadow(0 0 15px white);
             animation: pulse 1s infinite alternate;
         }
@@ -127,6 +127,9 @@
         .panel.station.visited .line { background: var(--neon-green); box-shadow: 0 0 15px var(--neon-green); }
 
         .panel-straight .line { width: 100%; height: 8px; }
+        .panel-station .line-v { width: 8px; height: 100%; left: calc(50% - 4px); top: 0; }
+        .panel-station .line-h { width: 100%; height: 8px; top: calc(50% - 4px); left: 0; }
+
         .panel-curve .line-v { width: 8px; height: 55%; top: 0; left: calc(50% - 4px); }
         .panel-curve .line-h { width: 55%; height: 8px; top: calc(50% - 4px); right: 0; }
 
@@ -248,7 +251,7 @@
         const newRecordDisplay = document.getElementById('new-record');
         const fuelCounter = document.getElementById('fuel-counter');
         const stationCounter = document.getElementById('station-counter');
-        
+
         let board = [];
         let stageNum = 1;
         let gridSize = 6;
@@ -276,8 +279,13 @@
                 if (this.type === TYPES.STATION) el.classList.add('station');
                 if (this.r === 0 && this.c === 0) el.classList.add('panel-entry');
                 if (this.r === gridSize-1 && this.c === gridSize-1) el.classList.add('panel-exit');
-                if (this.type === TYPES.STRAIGHT || this.type === TYPES.STATION) {
+                
+                if (this.type === TYPES.STRAIGHT) {
                     const line = document.createElement('div'); line.className = 'line'; el.appendChild(line);
+                } else if (this.type === TYPES.STATION) {
+                    const v = document.createElement('div'); v.className = 'line line-v';
+                    const h = document.createElement('div'); h.className = 'line line-h';
+                    el.appendChild(v); el.appendChild(h);
                 } else if (this.type === TYPES.CURVE) {
                     const v = document.createElement('div'); v.className = 'line line-v';
                     const h = document.createElement('div'); h.className = 'line line-h';
@@ -299,8 +307,9 @@
             }
             getConnections() {
                 if (this.type === TYPES.BLACKHOLE) return [];
+                if (this.type === TYPES.STATION) return [0, 1, 2, 3];
                 const rotFactor = Math.round(this.rotation / 90) % 4;
-                if (this.type === TYPES.STRAIGHT || this.type === TYPES.STATION) return (rotFactor % 2 === 0) ? [1, 3] : [0, 2];
+                if (this.type === TYPES.STRAIGHT) return (rotFactor % 2 === 0) ? [1, 3] : [0, 2];
                 if (this.type === TYPES.CURVE) return [rotFactor, (rotFactor + 1) % 4];
                 return [];
             }
@@ -321,11 +330,11 @@
             isAnimating = false; resetRocketPosition();
             stageText.innerText = `SECTOR ${stageNum}`;
             fuel = gridSize * gridSize + 20; updateFuelUI();
-            
+
             const {path, directions, stations} = generateGuaranteedPath();
             requiredStations = stations; visitedStations = 0;
             stationCounter.innerText = `STATIONS: 0/${requiredStations.length}`;
-            
+
             for (let r = 0; r < gridSize; r++) {
                 for (let c = 0; c < gridSize; c++) {
                     let type;
@@ -346,28 +355,20 @@
         }
 
         function generateGuaranteedPath() {
-            let r = 0, c = 0; 
-            const path = [{r, c}]; 
-            const directions = []; 
+            let r = 0, c = 0;
+            const path = [{r, c}];
+            const directions = [];
             const stations = [];
             const numStations = gridSize >= 6 ? 2 : 1;
-
-            // Simple non-overlapping path generation
             const visited = new Set(['0,0']);
+            
             while (stations.length < numStations || (r !== gridSize-1 || c !== gridSize-1)) {
                 const possible = [
-                    {r: r-1, c: c, dir: 0, opp: 2}, // Up
-                    {r: r, c: c+1, dir: 1, opp: 3}, // Right
-                    {r: r+1, c: c, dir: 2, opp: 0}, // Down
-                    {r: r, c: c-1, dir: 3, opp: 1}  // Left
+                    {r: r-1, c: c, dir: 0, opp: 2}, {r: r, c: c+1, dir: 1, opp: 3}, {r: r+1, c: c, dir: 2, opp: 0}, {r: r, c: c-1, dir: 3, opp: 1}
                 ].filter(p => p.r >= 0 && p.r < gridSize && p.c >= 0 && p.c < gridSize && !visited.has(`${p.r},${p.c}`));
 
-                if (possible.length === 0) {
-                    // Fallback to simple manhattan path if stuck
-                    return generateSimplePath();
-                }
+                if (possible.length === 0) return generateSimplePath();
 
-                // Prioritize stations if not enough, else prioritize goal
                 possible.sort((a, b) => {
                     const distA = Math.abs(a.r - (gridSize-1)) + Math.abs(a.c - (gridSize-1));
                     const distB = Math.abs(b.r - (gridSize-1)) + Math.abs(b.c - (gridSize-1));
@@ -383,21 +384,16 @@
                 if (stations.length < numStations && Math.random() < 0.3 && (r!==0 || c!==0) && (r!==gridSize-1 || c!==gridSize-1)) {
                     if (!stations.some(s => s.r === r && s.c === c)) stations.push({r, c});
                 }
-                
-                if (r === gridSize-1 && c === gridSize-1 && stations.length < numStations) {
-                    // Reached end too early, reset
-                    return generateGuaranteedPath();
-                }
+                if (r === gridSize-1 && c === gridSize-1 && stations.length < numStations) return generateGuaranteedPath();
             }
             directions.push(2); return {path, directions, stations};
         }
 
         function generateSimplePath() {
-            // Absolute fallback: L-shaped path
             const path = []; const directions = []; const stations = [];
             let r = 0, c = 0; path.push({r, c});
             for (let i=1; i<gridSize; i++) { r=i; directions.push(2); path.push({r,c}); if(i===Math.floor(gridSize/2)) stations.push({r,c}); }
-            for (let i=1; i<gridSize; i++) { c=i; directions.push(1); path.push({r,c}); if(i===Math.floor(gridSize/2)) stations.push({r,c}); }
+            for (let i=1; i<gridSize; i++) { c=i; directions.push(1); path.push({r,c}); if(i===Math.floor(gridSize/2) && stations.length < 2) stations.push({r,c}); }
             directions.push(2); return {path, directions, stations};
         }
 
