@@ -14,6 +14,7 @@
             --neon-yellow: #fefe33;
             --text-color: #e0e0ff;
             --blackhole-color: #200020;
+            --danger-color: #ff3131;
         }
 
         * {
@@ -104,6 +105,14 @@
             box-shadow: 0 0 10px var(--neon-pink), inset 0 0 5px var(--neon-pink);
         }
 
+        .panel.station::before {
+            content: '🛰️';
+            font-size: 1.2rem;
+            position: absolute;
+            z-index: 5;
+            filter: drop-shadow(0 0 5px white);
+        }
+
         .line {
             position: absolute;
             background: var(--neon-blue);
@@ -116,6 +125,11 @@
             background: var(--neon-yellow);
             box-shadow: 0 0 15px var(--neon-yellow);
             z-index: 2;
+        }
+
+        .panel.station.visited .line {
+            background: var(--neon-green);
+            box-shadow: 0 0 15px var(--neon-green);
         }
 
         .panel-straight .line { width: 100%; height: 8px; }
@@ -145,31 +159,35 @@
         }
 
         header {
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             text-align: center;
             display: none;
         }
 
-        h1 {
-            font-size: 2.2rem;
-            letter-spacing: 4px;
-            color: var(--neon-blue);
-            text-shadow: 0 0 15px var(--neon-blue);
-            margin-bottom: 5px;
+        .resource-bar {
+            display: flex;
+            justify-content: space-between;
+            width: 90vw;
+            max-width: 500px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
         }
 
-        .stats {
-            font-size: 1rem;
-            color: var(--neon-green);
-            text-transform: uppercase;
+        #fuel-counter { color: var(--neon-pink); }
+        #fuel-counter.warning { animation: blink 0.5s infinite alternate; }
+        #station-counter { color: var(--neon-blue); }
+
+        @keyframes blink {
+            from { opacity: 1; }
+            to { opacity: 0.3; }
         }
 
         .timer-display {
-            font-size: 1.5rem;
+            font-size: 1.2rem;
             color: var(--neon-yellow);
             text-shadow: 0 0 10px var(--neon-yellow);
             margin-top: 5px;
-            font-family: 'Courier New', Courier, monospace;
         }
 
         .screen {
@@ -190,95 +208,22 @@
             padding: 20px;
         }
 
-        #title-screen h1 {
-            font-size: 3.5rem;
-            margin-bottom: 10px;
-        }
-
-        .menu-container {
-            margin-top: 30px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            width: 100%;
-            max-width: 300px;
-        }
-
-        .btn {
-            padding: 12px 20px;
-            font-size: 1.1rem;
-            background: transparent;
-            color: var(--neon-green);
-            border: 2px solid var(--neon-green);
-            border-radius: 40px;
-            cursor: pointer;
-            box-shadow: 0 0 8px var(--neon-green);
-            transition: all 0.3s;
-            font-weight: bold;
-        }
-
-        .btn:hover {
-            background: var(--neon-green);
-            color: var(--bg-color);
-            transform: scale(1.05);
-            box-shadow: 0 0 15px var(--neon-green);
-        }
+        #title-screen h1 { font-size: 3.5rem; }
+        .menu-container { margin-top: 20px; display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 300px; }
+        .btn { padding: 12px 20px; font-size: 1.1rem; background: transparent; color: var(--neon-green); border: 2px solid var(--neon-green); border-radius: 40px; cursor: pointer; box-shadow: 0 0 8px var(--neon-green); transition: all 0.3s; font-weight: bold; }
+        .btn:hover { background: var(--neon-green); color: var(--bg-color); transform: scale(1.05); }
 
         .btn-easy { color: var(--neon-green); border-color: var(--neon-green); }
         .btn-med { color: var(--neon-blue); border-color: var(--neon-blue); }
         .btn-hard { color: var(--neon-pink); border-color: var(--neon-pink); }
 
-        .btn-easy:hover { background: var(--neon-green); }
-        .btn-med:hover { background: var(--neon-blue); }
-        .btn-hard:hover { background: var(--neon-pink); }
-
-        /* Ranking Table */
-        .ranking-container {
-            margin-top: 30px;
-            width: 100%;
-            max-width: 400px;
-            background: rgba(255,255,255,0.05);
-            padding: 15px;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 242, 255, 0.2);
-        }
-        .ranking-container h3 {
-            color: var(--neon-blue);
-            margin-bottom: 10px;
-            font-size: 1.2rem;
-            text-transform: uppercase;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-        }
-        th, td {
-            padding: 8px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .rank-gold { color: gold; font-weight: bold; }
-        .rank-silver { color: silver; }
-        .rank-bronze { color: #cd7f32; }
-
-        #clear-screen h2 {
-            font-size: 3rem;
-            color: var(--neon-yellow);
-            text-shadow: 0 0 30px var(--neon-yellow);
-            margin-bottom: 20px;
-        }
-        .clear-stats {
-            font-size: 1.5rem;
-            margin-bottom: 20px;
-        }
+        .ranking-container { margin-top: 20px; width: 100%; max-width: 400px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; border: 1px solid rgba(0, 242, 255, 0.2); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
 
         @media (max-width: 500px) {
-            h1 { font-size: 1.5rem; }
             #title-screen h1 { font-size: 2.5rem; }
-            #game-container { width: 85vw; }
             .terminal { font-size: 2rem; }
-            #rocket-unit { top: -30px; left: -30px; }
-            #earth { bottom: -30px; right: -30px; }
         }
     </style>
 </head>
@@ -295,16 +240,12 @@
         </div>
 
         <div class="ranking-container">
-            <h3>Top Pilots (Local Rankings)</h3>
-            <div id="difficulty-tabs" style="margin-bottom: 10px;">
+            <div id="difficulty-tabs" style="margin-bottom: 10px; font-size: 0.8rem;">
                 <span style="cursor:pointer; color: var(--neon-green); margin: 0 5px;" onclick="showRanking(4)">Easy</span>
                 <span style="cursor:pointer; color: var(--neon-blue); margin: 0 5px;" onclick="showRanking(6)">Normal</span>
                 <span style="cursor:pointer; color: var(--neon-pink); margin: 0 5px;" onclick="showRanking(8)">Hard</span>
             </div>
             <table id="ranking-table">
-                <thead>
-                    <tr><th>Rank</th><th>Sector</th><th>Time</th></tr>
-                </thead>
                 <tbody id="ranking-body"></tbody>
             </table>
         </div>
@@ -317,20 +258,24 @@
     </header>
 
     <div id="game-layout">
+        <div class="resource-bar">
+            <div id="fuel-counter">FUEL: 30</div>
+            <div id="station-counter">STATIONS: 0/1</div>
+        </div>
         <div id="rocket-unit" class="terminal">🚀</div>
         <div id="game-container"></div>
         <div id="earth" class="terminal">🌍</div>
     </div>
 
     <div id="clear-screen" class="screen" style="display: none;">
-        <h2>MISSION SUCCESS</h2>
+        <h2 id="clear-title">MISSION SUCCESS</h2>
         <div class="clear-stats">
             <div id="final-time" style="color: var(--neon-yellow);">TIME: 00:00.00</div>
             <div id="new-record" style="color: var(--neon-pink); display: none; font-weight: bold; margin-top: 10px;">NEW RECORD!</div>
         </div>
         <div class="menu-container">
-            <button class="btn" onclick="nextStage()">NEXT SECTOR</button>
-            <button class="btn" style="border-color: #666; color: #666; box-shadow: none;" onclick="backToTitle()">EXIT TO MENU</button>
+            <button id="next-btn" class="btn" onclick="nextStage()">NEXT SECTOR</button>
+            <button class="btn" style="border-color: #666; color: #666;" onclick="backToTitle()">EXIT TO MENU</button>
         </div>
     </div>
 
@@ -346,21 +291,27 @@
         const timerDisplay = document.getElementById('game-timer');
         const finalTimeDisplay = document.getElementById('final-time');
         const newRecordDisplay = document.getElementById('new-record');
+        const fuelCounter = document.getElementById('fuel-counter');
+        const stationCounter = document.getElementById('station-counter');
         const rankingBody = document.getElementById('ranking-body');
         
         let board = [];
         let stageNum = 1;
         let gridSize = 6;
         let isAnimating = false;
+        let fuel = 30;
+        let requiredStations = [];
+        let visitedStations = 0;
 
         let startTime = 0;
         let timerInterval = null;
-        let currentTotalTime = 0; // Cumulative time for the current run
+        let currentTotalTime = 0;
 
         const TYPES = {
             STRAIGHT: 'straight',
             CURVE: 'curve',
-            BLACKHOLE: 'blackhole'
+            BLACKHOLE: 'blackhole',
+            STATION: 'station'
         };
 
         class Panel {
@@ -370,6 +321,7 @@
                 this.type = type;
                 this.rotation = Math.floor(Math.random() * 4) * 90;
                 this.isActive = false;
+                this.isVisited = false;
                 if (type === TYPES.BLACKHOLE) this.rotation = 0;
                 this.el = this.createEl();
             }
@@ -377,10 +329,11 @@
             createEl() {
                 const el = document.createElement('div');
                 el.className = `panel panel-${this.type}`;
+                if (this.type === TYPES.STATION) el.classList.add('station');
                 if (this.r === 0 && this.c === 0) el.classList.add('panel-entry');
                 if (this.r === gridSize-1 && this.c === gridSize-1) el.classList.add('panel-exit');
                 
-                if (this.type === TYPES.STRAIGHT) {
+                if (this.type === TYPES.STRAIGHT || this.type === TYPES.STATION) {
                     const line = document.createElement('div');
                     line.className = 'line';
                     el.appendChild(line);
@@ -397,25 +350,25 @@
             }
 
             rotate() {
-                if (this.type === TYPES.BLACKHOLE || isAnimating) return;
+                if (this.type === TYPES.BLACKHOLE || isAnimating || fuel <= 0) return;
                 this.rotation = (this.rotation + 90) % 360;
+                fuel--;
+                updateFuelUI();
                 this.updateStyle();
                 checkPath();
+                if (fuel === 0 && !isAnimating) checkGameOver();
             }
 
             updateStyle() {
                 this.el.style.transform = `rotate(${this.rotation}deg)`;
-                if (this.isActive) {
-                    this.el.classList.add('active');
-                } else {
-                    this.el.classList.remove('active');
-                }
+                this.el.classList.toggle('active', this.isActive);
+                this.el.classList.toggle('visited', this.isVisited);
             }
 
             getConnections() {
                 if (this.type === TYPES.BLACKHOLE) return [];
                 const rotFactor = Math.round(this.rotation / 90) % 4;
-                if (this.type === TYPES.STRAIGHT) {
+                if (this.type === TYPES.STRAIGHT || this.type === TYPES.STATION) {
                     return (rotFactor % 2 === 0) ? [1, 3] : [0, 2];
                 }
                 if (this.type === TYPES.CURVE) {
@@ -425,24 +378,23 @@
             }
         }
 
-        function formatTime(ms) {
-            const minutes = Math.floor(ms / 60000);
-            const seconds = Math.floor((ms % 60000) / 1000);
-            const centiseconds = Math.floor((ms % 1000) / 10);
-            return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${centiseconds.toString().padStart(2, '0')}`;
+        function updateFuelUI() {
+            fuelCounter.innerText = `FUEL: ${fuel}`;
+            fuelCounter.classList.toggle('warning', fuel <= 5);
         }
 
-        function startTimer() {
-            startTime = Date.now();
-            timerInterval = setInterval(() => {
-                const elapsed = Date.now() - startTime + currentTotalTime;
-                timerDisplay.innerText = formatTime(elapsed);
-            }, 50);
-        }
-
-        function stopTimer() {
-            clearInterval(timerInterval);
-            currentTotalTime += Date.now() - startTime;
+        function checkGameOver() {
+            // Give a tiny delay to allow checkPath to potentially finish
+            setTimeout(() => {
+                if (!isAnimating && fuel <= 0) {
+                    stopTimer();
+                    document.getElementById('clear-title').innerText = "MISSION FAILED";
+                    document.getElementById('clear-title').style.color = "var(--danger-color)";
+                    finalTimeDisplay.innerText = "OUT OF FUEL";
+                    document.getElementById('next-btn').style.display = "none";
+                    clearScreen.style.display = "flex";
+                }
+            }, 500);
         }
 
         function startGame(size) {
@@ -451,54 +403,13 @@
             currentTotalTime = 0;
             const diffs = {4: 'EASY', 6: 'NORMAL', 8: 'HARD'};
             diffText.innerText = diffs[size];
-            
             titleScreen.style.display = 'none';
             gameHeader.style.display = 'block';
             gameLayout.style.display = 'flex';
-            
             container.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
             container.style.gridTemplateRows = `repeat(${size}, 1fr)`;
-            
             initBoard();
             startTimer();
-        }
-
-        function backToTitle() {
-            stopTimer();
-            clearScreen.style.display = 'none';
-            gameHeader.style.display = 'none';
-            gameLayout.style.display = 'none';
-            titleScreen.style.display = 'flex';
-            showRanking(gridSize);
-        }
-
-        function generateGuaranteedPath() {
-            const path = [];
-            let r = 0, c = 0;
-            path.push({r, c});
-            const directions = [];
-            while (r !== gridSize - 1 || c !== gridSize - 1) {
-                const possible = [];
-                if (r < gridSize - 1) possible.push({r: r + 1, c: c, dir: 2});
-                if (c < gridSize - 1) possible.push({r: r, c: c + 1, dir: 1});
-                const next = possible[Math.floor(Math.random() * possible.length)];
-                directions.push(next.dir);
-                r = next.r;
-                c = next.c;
-                path.push({r, c});
-            }
-            directions.push(2);
-            return {path, directions};
-        }
-
-        function resetRocketPosition() {
-            rocketUnit.style.transition = 'none';
-            rocketUnit.style.transform = 'rotate(135deg)';
-            rocketUnit.style.top = '';
-            rocketUnit.style.left = '';
-            rocketUnit.style.filter = 'drop-shadow(0 0 10px white)';
-            rocketUnit.offsetHeight;
-            rocketUnit.style.transition = 'all 0.3s linear';
         }
 
         function initBoard() {
@@ -507,13 +418,23 @@
             isAnimating = false;
             resetRocketPosition();
             stageText.innerText = `SECTOR ${stageNum}`;
+            fuel = gridSize * gridSize + 10;
+            updateFuelUI();
+            
+            const {path, directions, stations} = generateGuaranteedPath();
+            requiredStations = stations;
+            visitedStations = 0;
+            stationCounter.innerText = `STATIONS: 0/${requiredStations.length}`;
 
-            const {path, directions} = generateGuaranteedPath();
             for (let r = 0; r < gridSize; r++) {
                 for (let c = 0; c < gridSize; c++) {
                     let type;
                     const pathIndex = path.findIndex(p => p.r === r && p.c === c);
-                    if (pathIndex !== -1) {
+                    const isStation = requiredStations.some(s => s.r === r && s.c === c);
+                    
+                    if (isStation) {
+                        type = TYPES.STATION;
+                    } else if (pathIndex !== -1) {
                         const inDir = (pathIndex === 0) ? 0 : (directions[pathIndex-1] + 2) % 4;
                         const outDir = directions[pathIndex];
                         type = ((inDir + 2) % 4 === outDir || inDir === outDir) ? TYPES.STRAIGHT : TYPES.CURVE;
@@ -532,8 +453,43 @@
             checkPath();
         }
 
+        function generateGuaranteedPath() {
+            let r = 0, c = 0;
+            const path = [{r, c}];
+            const directions = [];
+            const stations = [];
+
+            // Pick 1-2 random nodes to be stations (excluding start/end)
+            const numStations = gridSize >= 6 ? 2 : 1;
+            while(stations.length < numStations) {
+                let sr = Math.floor(Math.random() * gridSize);
+                let sc = Math.floor(Math.random() * gridSize);
+                if ((sr===0 && sc===0) || (sr===gridSize-1 && sc===gridSize-1)) continue;
+                if (!stations.some(s => s.r === sr && s.c === sc)) stations.push({r: sr, c: sc});
+            }
+
+            // Simple path: Start -> Station 1 -> (Station 2) -> End
+            const targets = [...stations, {r: gridSize-1, c: gridSize-1}];
+            let currentR = 0, currentC = 0;
+
+            for (const target of targets) {
+                while (currentR !== target.r || currentC !== target.c) {
+                    let dir;
+                    if (currentR < target.r) { currentR++; dir = 2; }
+                    else if (currentR > target.r) { currentR--; dir = 0; }
+                    else if (currentC < target.c) { currentC++; dir = 1; }
+                    else if (currentC > target.c) { currentC--; dir = 3; }
+                    
+                    directions.push(dir);
+                    path.push({r: currentR, c: currentC});
+                }
+            }
+            directions.push(2); // Final exit
+            return {path, directions, stations};
+        }
+
         function checkPath() {
-            board.forEach(row => row.forEach(p => p.isActive = false));
+            board.forEach(row => row.forEach(p => { p.isActive = false; p.isVisited = false; }));
             const start = board[0][0];
             if (!start.getConnections().includes(0)) {
                 board.forEach(row => row.forEach(p => p.updateStyle()));
@@ -545,12 +501,16 @@
             const parent = {};
             start.isActive = true;
             let reachedEnd = false;
+            let currentVisited = 0;
 
             while (queue.length > 0) {
                 const [r, c] = queue.shift();
                 const current = board[r][c];
+                if (current.type === TYPES.STATION) {
+                    current.isVisited = true;
+                    currentVisited++;
+                }
                 const conns = current.getConnections();
-
                 const neighbors = [
                     { r: r - 1, c: c, dir: 0, opp: 2 },
                     { r: r, c: c + 1, dir: 1, opp: 3 },
@@ -576,8 +536,11 @@
                 }
             }
 
+            visitedStations = currentVisited;
+            stationCounter.innerText = `STATIONS: ${visitedStations}/${requiredStations.length}`;
             board.forEach(row => row.forEach(p => p.updateStyle()));
-            if (reachedEnd && !isAnimating) {
+
+            if (reachedEnd && visitedStations === requiredStations.length && !isAnimating) {
                 const finalPath = [];
                 let curr = `${gridSize-1},${gridSize-1}`;
                 while(curr) {
@@ -594,100 +557,61 @@
         async function startRocketAnimation(pathCoords) {
             isAnimating = true;
             rocketUnit.style.filter = 'drop-shadow(0 0 15px var(--neon-yellow))';
-            
             const containerRect = container.getBoundingClientRect();
-            
             for (let i = 0; i < pathCoords.length; i++) {
                 const [r, c] = pathCoords[i].split(',').map(Number);
                 const panelRect = board[r][c].el.getBoundingClientRect();
-                
                 const x = panelRect.left - containerRect.left + panelRect.width / 2;
                 const y = panelRect.top - containerRect.top + panelRect.height / 2;
-
                 let angle = 180;
                 if (i > 0) {
                     const [pr, pc] = pathCoords[i-1].split(',').map(Number);
-                    if (r > pr) angle = 180;
-                    else if (r < pr) angle = 0;
-                    else if (c > pc) angle = 90;
-                    else if (c < pc) angle = 270;
+                    if (r > pr) angle = 180; else if (r < pr) angle = 0; else if (c > pc) angle = 90; else if (c < pc) angle = 270;
                 }
-
                 rocketUnit.style.top = `${y}px`;
                 rocketUnit.style.left = `${x}px`;
                 rocketUnit.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
-                
                 await new Promise(res => setTimeout(res, 200));
             }
-
-            const earthEl = document.getElementById('earth');
-            const earthRect = earthEl.getBoundingClientRect();
-            const ex = earthRect.left - containerRect.left + earthRect.width / 2;
-            const ey = earthRect.top - containerRect.top + earthRect.height / 2;
-            
-            rocketUnit.style.top = `${ey}px`;
-            rocketUnit.style.left = `${ex}px`;
+            const earthRect = document.getElementById('earth').getBoundingClientRect();
+            rocketUnit.style.top = `${earthRect.top - containerRect.top + earthRect.height/2}px`;
+            rocketUnit.style.left = `${earthRect.left - containerRect.left + earthRect.width/2}px`;
             rocketUnit.style.transform = `translate(-50%, -50%) rotate(180deg)`;
-            
             await new Promise(res => setTimeout(res, 400));
             showClearScreen();
         }
 
         function showClearScreen() {
+            document.getElementById('clear-title').innerText = "MISSION SUCCESS";
+            document.getElementById('clear-title').style.color = "var(--neon-yellow)";
+            document.getElementById('next-btn').style.display = "block";
             finalTimeDisplay.innerText = `TIME: ${formatTime(currentTotalTime)}`;
-            
-            // Handle Rankings
             const key = `cosmoline_rank_${gridSize}`;
             let ranks = JSON.parse(localStorage.getItem(key) || '[]');
-            
             const isNewRecord = ranks.length < 5 || currentTotalTime < ranks[ranks.length-1].time;
-            
             if (isNewRecord) {
-                ranks.push({ stage: stageNum, time: currentTotalTime, date: new Date().toLocaleDateString() });
+                ranks.push({ stage: stageNum, time: currentTotalTime });
                 ranks.sort((a, b) => a.time - b.time);
-                ranks = ranks.slice(0, 5);
-                localStorage.setItem(key, JSON.stringify(ranks));
+                localStorage.setItem(key, JSON.stringify(ranks.slice(0, 5)));
                 newRecordDisplay.style.display = 'block';
-            } else {
-                newRecordDisplay.style.display = 'none';
-            }
-            
+            } else { newRecordDisplay.style.display = 'none'; }
             clearScreen.style.display = 'flex';
         }
 
         function showRanking(size) {
-            const key = `cosmoline_rank_${size}`;
-            const ranks = JSON.parse(localStorage.getItem(key) || '[]');
-            rankingBody.innerHTML = '';
-            
-            if (ranks.length === 0) {
-                rankingBody.innerHTML = '<tr><td colspan="3">No data available</td></tr>';
-            } else {
-                ranks.forEach((r, i) => {
-                    const tr = document.createElement('tr');
-                    const rankClass = i === 0 ? 'rank-gold' : i === 1 ? 'rank-silver' : i === 2 ? 'rank-bronze' : '';
-                    tr.innerHTML = `
-                        <td class="${rankClass}">${i + 1}</td>
-                        <td>Sector ${r.stage}</td>
-                        <td>${formatTime(r.time)}</td>
-                    `;
-                    rankingBody.appendChild(tr);
-                });
-            }
+            const ranks = JSON.parse(localStorage.getItem(`cosmoline_rank_${size}`) || '[]');
+            rankingBody.innerHTML = ranks.length ? ranks.map((r, i) => `<tr><td>${i+1}</td><td>Sector ${r.stage}</td><td>${formatTime(r.time)}</td></tr>`).join('') : '<tr><td colspan="3">No data</td></tr>';
         }
 
-        function nextStage() {
-            stageNum++;
-            clearScreen.style.display = 'none';
-            initBoard();
+        function startTimer() {
             startTime = Date.now();
-            timerInterval = setInterval(() => {
-                const elapsed = Date.now() - startTime + currentTotalTime;
-                timerDisplay.innerText = formatTime(elapsed);
-            }, 50);
+            timerInterval = setInterval(() => { timerDisplay.innerText = formatTime(Date.now() - startTime + currentTotalTime); }, 50);
         }
-
-        // Initial ranking view
+        function stopTimer() { clearInterval(timerInterval); currentTotalTime += Date.now() - startTime; }
+        function backToTitle() { stopTimer(); clearScreen.style.display = 'none'; gameHeader.style.display = 'none'; gameLayout.style.display = 'none'; titleScreen.style.display = 'flex'; showRanking(gridSize); }
+        function nextStage() { stageNum++; clearScreen.style.display = 'none'; initBoard(); startTimer(); }
+        function resetRocketPosition() { rocketUnit.style.transition = 'none'; rocketUnit.style.top = ''; rocketUnit.style.left = ''; rocketUnit.style.transform = 'rotate(135deg)'; rocketUnit.offsetHeight; rocketUnit.style.transition = 'all 0.3s linear'; }
+        formatTime = (ms) => { let m = Math.floor(ms/60000), s = Math.floor((ms%60000)/1000), c = Math.floor((ms%1000)/10); return `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}.${c.toString().padStart(2,'0')}`; };
         showRanking(6);
     </script>
 </body>
