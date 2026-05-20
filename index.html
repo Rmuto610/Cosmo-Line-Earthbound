@@ -55,8 +55,19 @@
             position: absolute;
             z-index: 10;
         }
-        #rocket { top: -40px; left: -40px; transform: rotate(135deg); }
+        #rocket-static { top: -40px; left: -40px; transform: rotate(135deg); }
         #earth { bottom: -40px; right: -40px; }
+
+        /* Animated Rocket */
+        #rocket-anim {
+            position: absolute;
+            font-size: 2rem;
+            z-index: 100;
+            display: none;
+            transition: all 0.3s linear;
+            filter: drop-shadow(0 0 10px var(--neon-yellow));
+            pointer-events: none;
+        }
 
         #game-container {
             width: 90vw;
@@ -170,7 +181,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            z-index: 100;
+            z-index: 1000;
             backdrop-filter: blur(8px);
         }
 
@@ -205,7 +216,7 @@
             h1 { font-size: 1.5rem; }
             #game-container { width: 85vw; }
             .terminal { font-size: 2rem; }
-            #rocket { top: -30px; left: -30px; }
+            #rocket-static { top: -30px; left: -30px; }
             #earth { bottom: -30px; right: -30px; }
         }
     </style>
@@ -218,8 +229,9 @@
     </header>
 
     <div id="game-layout">
-        <div id="rocket" class="terminal">🚀</div>
+        <div id="rocket-static" class="terminal">🚀</div>
         <div id="game-container"></div>
+        <div id="rocket-anim">🚀</div>
         <div id="earth" class="terminal">🌍</div>
     </div>
 
@@ -233,9 +245,11 @@
         const container = document.getElementById('game-container');
         const overlay = document.getElementById('overlay');
         const stageText = document.getElementById('stage-count');
+        const rocketAnim = document.getElementById('rocket-anim');
         
         let board = [];
         let stageNum = 1;
+        let isAnimating = false;
 
         const TYPES = {
             STRAIGHT: 'straight',
@@ -277,7 +291,7 @@
             }
 
             rotate() {
-                if (this.type === TYPES.BLACKHOLE) return;
+                if (this.type === TYPES.BLACKHOLE || isAnimating) return;
                 this.rotation = (this.rotation + 90) % 360;
                 this.updateStyle();
                 checkPath();
@@ -309,66 +323,47 @@
             const path = [];
             let r = 0, c = 0;
             path.push({r, c});
-            
-            // Start must connect to Top (dir 0)
-            const directions = []; // List of directions taken from each node
-            
+            const directions = [];
             while (r !== GRID_SIZE - 1 || c !== GRID_SIZE - 1) {
                 const possible = [];
-                if (r < GRID_SIZE - 1) possible.push({r: r + 1, c: c, dir: 2}); // Down
-                if (c < GRID_SIZE - 1) possible.push({r: r, c: c + 1, dir: 1}); // Right
-                
-                // Randomly pick one (prefer moving towards goal)
+                if (r < GRID_SIZE - 1) possible.push({r: r + 1, c: c, dir: 2});
+                if (c < GRID_SIZE - 1) possible.push({r: r, c: c + 1, dir: 1});
                 const next = possible[Math.floor(Math.random() * possible.length)];
                 directions.push(next.dir);
                 r = next.r;
                 c = next.c;
                 path.push({r, c});
             }
-            // End must connect to Bottom (dir 2)
             directions.push(2);
-
             return {path, directions};
         }
 
         function initBoard() {
             container.innerHTML = '';
             board = Array.from({length: GRID_SIZE}, () => Array(GRID_SIZE).fill(null));
+            isAnimating = false;
+            rocketAnim.style.display = 'none';
 
-            // 1. Generate path
             const {path, directions} = generateGuaranteedPath();
-            const pathSet = new Set(path.map(p => `${p.r},${p.c}`));
-
-            // 2. Fill board
             for (let r = 0; r < GRID_SIZE; r++) {
                 for (let c = 0; c < GRID_SIZE; c++) {
                     let type;
                     const pathIndex = path.findIndex(p => p.r === r && p.c === c);
-                    
                     if (pathIndex !== -1) {
-                        // This tile is on the path
                         const inDir = (pathIndex === 0) ? 0 : (directions[pathIndex-1] + 2) % 4;
                         const outDir = directions[pathIndex];
-                        
-                        if ((inDir + 2) % 4 === outDir || inDir === outDir) {
-                            type = TYPES.STRAIGHT;
-                        } else {
-                            type = TYPES.CURVE;
-                        }
+                        type = ((inDir + 2) % 4 === outDir || inDir === outDir) ? TYPES.STRAIGHT : TYPES.CURVE;
                     } else {
-                        // Random tile
                         const rand = Math.random();
                         if (rand < 0.1) type = TYPES.BLACKHOLE;
                         else if (rand < 0.6) type = TYPES.CURVE;
                         else type = TYPES.STRAIGHT;
                     }
-
                     const panel = new Panel(r, c, type);
                     container.appendChild(panel.el);
                     board[r][c] = panel;
                 }
             }
-
             board.forEach(row => row.forEach(p => p.updateStyle()));
             checkPath();
         }
@@ -383,8 +378,10 @@
 
             const queue = [[0, 0]];
             const visited = new Set(['0,0']);
+            const parent = {};
             start.isActive = true;
             let reachedEnd = false;
+            let endPathDir = -1;
 
             while (queue.length > 0) {
                 const [r, c] = queue.shift();
@@ -392,10 +389,10 @@
                 const conns = current.getConnections();
 
                 const neighbors = [
-                    { r: r - 1, c: c, dir: 0, opp: 2 }, // Up
-                    { r: r, c: c + 1, dir: 1, opp: 3 }, // Right
-                    { r: r + 1, c: c, dir: 2, opp: 0 }, // Down
-                    { r: r, c: c - 1, dir: 3, opp: 1 }  // Left
+                    { r: r - 1, c: c, dir: 0, opp: 2 },
+                    { r: r, c: c + 1, dir: 1, opp: 3 },
+                    { r: r + 1, c: c, dir: 2, opp: 0 },
+                    { r: r, c: c - 1, dir: 3, opp: 1 }
                 ];
 
                 for (const d of conns) {
@@ -405,22 +402,72 @@
                         const nKey = `${n.r},${n.c}`;
                         if (!visited.has(nKey) && nPanel.getConnections().includes(n.opp)) {
                             visited.add(nKey);
+                            parent[nKey] = {r, c, dir: d};
                             nPanel.isActive = true;
                             queue.push([n.r, n.c]);
                         }
                     }
                     if (r === GRID_SIZE-1 && c === GRID_SIZE-1 && d === 2) {
                         reachedEnd = true;
+                        endPathDir = 2;
                     }
                 }
             }
 
             board.forEach(row => row.forEach(p => p.updateStyle()));
-            if (reachedEnd) {
-                setTimeout(() => {
-                    overlay.style.display = 'flex';
-                }, 600);
+            if (reachedEnd && !isAnimating) {
+                const finalPath = [];
+                let curr = '7,7';
+                while(curr) {
+                    finalPath.unshift(curr);
+                    const p = parent[curr];
+                    if(!p) break;
+                    curr = `${p.r},${p.c}`;
+                }
+                startRocketAnimation(finalPath);
             }
+        }
+
+        async function startRocketAnimation(pathCoords) {
+            isAnimating = true;
+            rocketAnim.style.display = 'block';
+            
+            // Get screen positions
+            const containerRect = container.getBoundingClientRect();
+            
+            for (let i = 0; i < pathCoords.length; i++) {
+                const [r, c] = pathCoords[i].split(',').map(Number);
+                const panelRect = board[r][c].el.getBoundingClientRect();
+                
+                // Calculate position relative to game-layout
+                const x = panelRect.left - containerRect.left + panelRect.width / 2;
+                const y = panelRect.top - containerRect.top + panelRect.height / 2;
+
+                // Rotation calculation
+                let angle = 0;
+                if (i > 0) {
+                    const [pr, pc] = pathCoords[i-1].split(',').map(Number);
+                    if (r > pr) angle = 180; // Down
+                    else if (r < pr) angle = 0; // Up
+                    else if (c > pc) angle = 90; // Right
+                    else if (c < pc) angle = 270; // Left
+                } else {
+                    angle = 180; // Initial entrance
+                }
+
+                rocketAnim.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) translate(-50%, -50%)`;
+                
+                await new Promise(res => setTimeout(res, 300));
+            }
+
+            // Final move to Earth
+            const earthRect = document.getElementById('earth').getBoundingClientRect();
+            const ex = earthRect.left - containerRect.left + earthRect.width / 2;
+            const ey = earthRect.top - containerRect.top + earthRect.height / 2;
+            rocketAnim.style.transform = `translate(${ex}px, ${ey}px) rotate(180deg) translate(-50%, -50%)`;
+            
+            await new Promise(res => setTimeout(res, 400));
+            overlay.style.display = 'flex';
         }
 
         function nextStage() {
